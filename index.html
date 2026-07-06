@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Build production-ready responsive HTML email from the ground up — a hands-on tutorial, reference and practice guide.">
+<title>Responsive HTML Email — Tutorial &amp; Practice Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F5EFE4; --cream-2:#FAF6ED; --paper:#FFFFFF;
+  --ink:#2B2620; --ink-2:#5A5048; --ink-3:#7A7068; --muted:#9C9488;
+  --violet:#7C5CFF; --violet-d:#5E3EE0; --violet-soft:#EEEAFF;
+  --line:#E7DECD; --line-2:#EFE7D8;
+  --code-bg:#1E1B2E; --code-ink:#E7E3FB;
+  --green:#2FA36B; --amber:#D89A2A; --red:#D65745;
+  --shadow-sm:0 1px 2px rgba(43,38,32,.06),0 2px 8px rgba(43,38,32,.05);
+  --shadow-md:0 4px 12px rgba(43,38,32,.08),0 12px 32px rgba(43,38,32,.08);
+  --shadow-lg:0 18px 50px rgba(43,38,32,.14);
+  --r:16px; --r-sm:10px;
+  --maxw:940px;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --serif:'Fraunces',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--cream);color:var(--ink);
+  font-family:var(--sans);font-size:16.5px;line-height:1.68;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  background-image:radial-gradient(circle at 12% -8%,rgba(124,92,255,.07),transparent 42%),radial-gradient(circle at 92% 4%,rgba(216,154,42,.06),transparent 40%);
+}
+::selection{background:var(--violet);color:#fff}
+a{color:var(--violet-d);text-decoration:none}
+a:hover{text-decoration:underline}
+img{max-width:100%}
+h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);line-height:1.14;letter-spacing:-.01em;font-weight:600}
+
+/* ---------- top progress + nav ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--violet),var(--violet-d));z-index:120;transition:width .1s linear}
+.topbar{position:fixed;top:0;left:0;right:0;height:60px;z-index:110;display:flex;align-items:center;gap:14px;
+  padding:0 22px;background:rgba(245,239,228,.82);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
+.topbar .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--ink)}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--violet),var(--violet-d));display:grid;place-items:center;color:#fff;font-size:14px;box-shadow:0 4px 10px rgba(124,92,255,.4)}
+.topbar .spacer{flex:1}
+.topbar .tb-link{font-size:13.5px;font-weight:600;color:var(--ink-2);padding:7px 12px;border-radius:8px}
+.topbar .tb-link:hover{background:var(--violet-soft);color:var(--violet-d);text-decoration:none}
+.topbar .tb-cta{background:var(--ink);color:#fff;padding:8px 15px;border-radius:9px;font-size:13.5px;font-weight:600}
+.topbar .tb-cta:hover{background:var(--violet-d);text-decoration:none}
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;width:38px;height:38px;font-size:18px;cursor:pointer;color:var(--ink)}
+
+/* ---------- layout ---------- */
+.shell{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:262px minmax(0,1fr);gap:44px;padding:0 26px}
+.sidebar{position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:26px 6px 60px;scrollbar-width:thin}
+.sidebar::-webkit-scrollbar{width:6px}.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.toc-title{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 12px 10px}
+.toc a{display:block;font-size:13.5px;color:var(--ink-2);padding:6px 12px;border-radius:8px;border-left:2px solid transparent;font-weight:500;line-height:1.35}
+.toc a:hover{background:#fff;color:var(--ink);text-decoration:none}
+.toc a.active{background:#fff;color:var(--violet-d);border-left-color:var(--violet);font-weight:700;box-shadow:var(--shadow-sm)}
+.toc .sub{padding-left:24px;font-size:12.5px;color:var(--ink-3)}
+.content{min-width:0;padding-top:60px;padding-bottom:120px;max-width:var(--maxw)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;margin-top:22px;padding:56px 48px 52px;border-radius:26px;overflow:hidden;color:#F3EFFF;
+  background:radial-gradient(120% 140% at 0% 0%,#3A2C7A 0%,#241C4C 46%,#171232 100%);box-shadow:var(--shadow-lg)}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(60% 90% at 88% 8%,rgba(124,92,255,.55),transparent 60%),
+  radial-gradient(50% 70% at 100% 100%,rgba(216,154,42,.28),transparent 60%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:34px 34px;-webkit-mask-image:radial-gradient(70% 70% at 70% 20%,#000,transparent)}
+.hero>*{position:relative;z-index:2}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:#CFC3FF;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:6px 13px;border-radius:100px}
+.hero h1{font-family:var(--serif);font-weight:600;color:#fff;font-size:clamp(34px,5.4vw,58px);line-height:1.03;margin:20px 0 16px;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;color:#C9BCFF}
+.hero .lede{font-size:clamp(16px,2vw,19px);line-height:1.6;color:#D9D2F5;max-width:640px;margin:0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#EBE6FF;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);padding:8px 14px;border-radius:100px}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;padding:13px 22px;border-radius:12px;cursor:pointer;border:0;font-family:var(--sans);transition:transform .12s ease,box-shadow .2s ease}
+.btn:hover{text-decoration:none;transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,#8B6BFF,#6A46F0);color:#fff;box-shadow:0 10px 26px rgba(124,92,255,.5)}
+.btn-ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+
+/* ---------- sections ---------- */
+section{scroll-margin-top:84px}
+.sec{margin-top:60px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--violet-d);margin-bottom:12px}
+.kicker .num{background:var(--violet-soft);color:var(--violet-d);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px}
+h2.sec-title{font-size:clamp(26px,3.6vw,38px);margin:0 0 8px;font-weight:600}
+.sec-sub{font-size:17px;color:var(--ink-2);margin:0 0 26px;max-width:720px}
+h3{font-size:22px;margin:34px 0 12px}
+h4{font-size:17px;margin:24px 0 8px;font-family:var(--sans);font-weight:700;letter-spacing:-.01em}
+p{margin:0 0 16px}
+.content ul,.content ol{margin:0 0 18px;padding-left:22px}
+.content li{margin:7px 0}
+code:not(pre code){font-family:var(--mono);font-size:.86em;background:var(--violet-soft);color:var(--violet-d);padding:.12em .42em;border-radius:6px;font-weight:500;border:1px solid #E1D9FF}
+
+/* ---------- cards ---------- */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;box-shadow:var(--shadow-sm);margin:20px 0}
+.grid{display:grid;gap:18px}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-5{grid-template-columns:repeat(5,1fr)}
+
+/* callouts */
+.callout{display:flex;gap:14px;border-radius:var(--r);padding:18px 20px;margin:20px 0;font-size:15.5px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow-sm)}
+.callout .ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.callout p:last-child{margin-bottom:0}
+.callout .ct-body{min-width:0}
+.callout.summary{background:linear-gradient(180deg,#F7F3FF,#fff);border-color:#E4DAFF}
+.callout.summary .ic{background:var(--violet-soft);color:var(--violet-d)}
+.callout.tip{background:linear-gradient(180deg,#EEFBF3,#fff);border-color:#CFEEDC}
+.callout.tip .ic{background:#DDF5E7;color:var(--green)}
+.callout.warning{background:linear-gradient(180deg,#FDF2EE,#fff);border-color:#F4D8CF}
+.callout.warning .ic{background:#FBE2DB;color:var(--red)}
+.callout.info{background:linear-gradient(180deg,#F2F6FF,#fff);border-color:#D6E2FA}
+.callout.info .ic{background:#E2ECFF;color:#3B6FD4}
+.callout.note{background:var(--cream-2);border-color:var(--line)}
+.callout.note .ic{background:#fff;color:var(--ink-3);border:1px solid var(--line)}
+.callout b,.callout strong{color:var(--ink)}
+
+/* goal banner */
+.goal{display:flex;align-items:flex-start;gap:14px;background:linear-gradient(100deg,#2B2247,#1D1738);color:#EDE9FF;border-radius:14px;padding:18px 22px;margin:0 0 26px;box-shadow:var(--shadow-md)}
+.goal .g-ic{font-size:20px;flex:0 0 auto}
+.goal .g-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#B7A9FF;font-weight:700;display:block;margin-bottom:2px}
+.goal p{margin:0;font-size:15.5px;color:#E7E1FF}
+
+/* ---------- code blocks ---------- */
+.codewrap{margin:18px 0;border-radius:14px;overflow:hidden;box-shadow:var(--shadow-md);border:1px solid #2B2740}
+.codehead{display:flex;align-items:center;gap:10px;background:#171426;padding:10px 14px;border-bottom:1px solid #2B2740}
+.codehead .dots{display:flex;gap:6px}
+.codehead .dots i{width:11px;height:11px;border-radius:50%;display:block}
+.codehead .dots i:nth-child(1){background:#ff5f57}.codehead .dots i:nth-child(2){background:#febc2e}.codehead .dots i:nth-child(3){background:#28c840}
+.codehead .fname{font-family:var(--mono);font-size:12px;color:#8C86A8;margin-left:4px}
+.codehead .lang{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#7C7799;background:#221E38;padding:3px 9px;border-radius:6px}
+.copy{background:#2A2542;border:1px solid #3A3459;color:#C9C3E8;font-family:var(--sans);font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:7px;cursor:pointer;display:flex;align-items:center;gap:5px;transition:.15s}
+.copy:hover{background:var(--violet-d);border-color:var(--violet-d);color:#fff}
+.copy.done{background:var(--green);border-color:var(--green);color:#fff}
+pre{margin:0;background:var(--code-bg);color:var(--code-ink);padding:18px 20px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.62;tab-size:2}
+pre::-webkit-scrollbar{height:8px}pre::-webkit-scrollbar-thumb{background:#3A3459;border-radius:4px}
+pre .t{color:#7C7799}.tag{color:#FF9DC4}.att{color:#B7A9FF}.val{color:#8FE3B0}.com{color:#5B5677;font-style:italic}.sel{color:#FFD98A}.prop{color:#8FCBFF}.pval{color:#8FE3B0}.kw{color:#FF9DC4}.asci{color:#C9C3E8}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;margin:20px 0;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+table.data{border-collapse:collapse;width:100%;background:#fff;font-size:14.5px;min-width:520px}
+table.data th{background:var(--ink);color:#fff;text-align:left;padding:13px 16px;font-family:var(--sans);font-weight:600;font-size:13px;letter-spacing:.02em}
+table.data td{padding:12px 16px;border-top:1px solid var(--line-2);color:var(--ink-2);vertical-align:top}
+table.data tr:nth-child(even) td{background:var(--cream-2)}
+table.data tr:hover td{background:var(--violet-soft)}
+table.data code{background:#F0ECFB;font-size:12.5px}
+.t-time{font-family:var(--mono);font-weight:600;color:var(--violet-d);white-space:nowrap}
+
+/* chapter map */
+.parts-legend{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.pl{font-size:12px;font-weight:700;padding:5px 11px;border-radius:100px;display:inline-flex;align-items:center;gap:6px}
+.pl .d{width:9px;height:9px;border-radius:50%}
+.pl-setup{background:#EEF1F5;color:#5B6470}.pl-setup .d{background:#8794A3}
+.pl-p1{background:#EAF6EF;color:#1E7A4E}.pl-p1 .d{background:var(--green)}
+.pl-p2{background:#FBF1DE;color:#9A6A12}.pl-p2 .d{background:var(--amber)}
+.pl-p3{background:var(--violet-soft);color:var(--violet-d)}.pl-p3 .d{background:var(--violet)}
+.pl-p4{background:#FBE9E4;color:#B24634}.pl-p4 .d{background:var(--red)}
+.pl-p5{background:#E6EEFB;color:#3257A8}.pl-p5 .d{background:#3B6FD4}
+.badge-part{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:100px;white-space:nowrap}
+
+/* spectrum cards */
+.spectrum{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:20px 0}
+.sp{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow-sm);position:relative}
+.sp.best{border-color:var(--green);box-shadow:0 0 0 2px rgba(47,163,107,.18),var(--shadow-sm)}
+.sp h4{margin:0 0 6px;font-size:16px}
+.sp .tagpill{position:absolute;top:-11px;right:14px;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:100px}
+.sp.best .tagpill{background:var(--green);color:#fff}
+.sp p{margin:0;font-size:13.5px;color:var(--ink-3);line-height:1.5}
+
+/* tiers */
+.tiers{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin:18px 0}
+.tier{border-radius:14px;padding:18px 20px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-sm)}
+.tier .th{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15px;margin-bottom:8px}
+.tier .th .n{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;font-family:var(--mono)}
+.tier1 .n{background:var(--green)}.tier2 .n{background:var(--amber)}.tier3 .n{background:var(--red)}
+.tier1{border-top:3px solid var(--green)}.tier2{border-top:3px solid var(--amber)}.tier3{border-top:3px solid var(--red)}
+.tier p{margin:0;font-size:13.5px;color:var(--ink-3)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:9px}
+.checklist li{display:flex;align-items:flex-start;gap:11px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 15px;font-size:14.5px;color:var(--ink-2);cursor:pointer;transition:.12s;box-shadow:var(--shadow-sm)}
+.checklist li:hover{border-color:var(--violet)}
+.checklist li .box{flex:0 0 auto;width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;color:#fff;margin-top:1px;transition:.12s}
+.checklist li.checked .box{background:var(--green);border-color:var(--green)}
+.checklist li.checked{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.checklist.two{grid-template-columns:repeat(2,1fr)}
+
+/* commandments */
+.command{display:grid;gap:12px;grid-template-columns:repeat(2,1fr);margin:20px 0}
+.cmd{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow-sm);transition:.15s}
+.cmd:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--violet)}
+.cmd .n{flex:0 0 auto;font-family:var(--serif);font-size:26px;font-weight:600;color:var(--violet);width:40px;line-height:1}
+.cmd p{margin:0;font-size:14.5px;color:var(--ink-2)}
+.cmd b{color:var(--ink)}
+
+/* exercises */
+.ex{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:0;box-shadow:var(--shadow-sm);margin:18px 0;overflow:hidden}
+.ex-head{display:flex;align-items:center;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line-2);background:linear-gradient(180deg,#fff,var(--cream-2))}
+.ex-lvl{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 11px;border-radius:100px;white-space:nowrap}
+.lvl-g{background:#E6F5EC;color:#1E7A4E}.lvl-y{background:#FBF1DE;color:#9A6A12}.lvl-r{background:#FBE4DE;color:#B24634}
+.ex-head h3{margin:0;font-size:19px;flex:1}
+.ex-time{font-size:12.5px;color:var(--muted);font-weight:600;font-family:var(--mono)}
+.ex-body{padding:20px 24px}
+.ex-body h4{margin-top:0}
+.ex-body .lbl{font-weight:700;color:var(--ink);font-family:var(--sans);font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--violet-d);display:block;margin:16px 0 6px}
+
+/* layout ascii */
+.ascii{background:var(--code-bg);color:#B7A9FF;border-radius:12px;padding:18px;font-family:var(--mono);font-size:12.5px;line-height:1.5;overflow-x:auto;box-shadow:var(--shadow-sm);white-space:pre}
+
+/* footer */
+.site-footer{background:linear-gradient(180deg,#1D1738,#141026);color:#CFC6E8;margin-top:90px;padding:56px 26px 44px}
+.sf-inner{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:32px}
+.site-footer h4{color:#fff;font-family:var(--sans);font-size:13px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 14px;font-weight:700}
+.site-footer a{color:#B9AEE0;display:block;padding:4px 0;font-size:14px}
+.site-footer a:hover{color:#fff}
+.sf-brand .dot{width:34px;height:34px;font-size:17px}
+.sf-brand p{color:#9C93C4;font-size:14px;max-width:340px;margin:14px 0 0}
+.sf-bottom{max-width:1280px;margin:36px auto 0;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#8981AC;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+
+/* back to top */
+#toTop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:14px;background:var(--ink);color:#fff;border:0;font-size:18px;cursor:pointer;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:.25s;z-index:90}
+#toTop.show{opacity:1;pointer-events:auto}
+#toTop:hover{background:var(--violet-d);transform:translateY(-3px)}
+
+hr.div{border:0;border-top:1px solid var(--line);margin:44px 0}
+
+/* ---------- responsive ---------- */
+@media (max-width:1080px){
+  .shell{grid-template-columns:1fr;gap:0}
+  .sidebar{position:fixed;top:60px;left:0;bottom:0;width:290px;background:var(--cream);border-right:1px solid var(--line);z-index:105;transform:translateX(-105%);transition:transform .28s ease;padding:22px 14px;box-shadow:var(--shadow-lg);height:auto}
+  .sidebar.open{transform:none}
+  .content{padding-top:44px}
+  .menu-btn{display:grid;place-items:center}
+  .topbar .tb-link{display:none}
+}
+@media (max-width:720px){
+  body{font-size:16px}
+  .shell{padding:0 16px}
+  .hero{padding:38px 24px 36px;border-radius:20px}
+  .grid-2,.grid-3,.grid-5,.command,.tiers,.checklist.two{grid-template-columns:1fr}
+  .card{padding:20px}
+  .topbar .tb-cta{display:none}
+  .sf-inner{grid-template-columns:1fr;gap:26px}
+}
+@media (max-width:480px){
+  .hero-meta .chip:nth-child(n+3){display:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  <a href="#top" class="brand"><span class="dot">📩</span> Responsive HTML Email</a>
+  <span class="spacer"></span>
+  <a href="#concepts" class="tb-link">Concepts</a>
+  <a href="#part1" class="tb-link">Build</a>
+  <a href="#exercises" class="tb-link">Practice</a>
+  <a href="#reference" class="tb-link">Reference</a>
+  <a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q" target="_blank" rel="noopener" class="tb-cta">▶ Watch · 43 min</a>
+</header>
+
+<div class="shell" id="top">
+  <!-- SIDEBAR TOC -->
+  <aside class="sidebar" id="sidebar">
+    <div class="toc-title">On this page</div>
+    <nav class="toc" id="toc">
+      <a href="#overview">Overview</a>
+      <a href="#video">Video &amp; Chapter Map</a>
+      <a href="#concepts">Core Concepts</a>
+      <a href="#setup">Prerequisites &amp; Setup</a>
+      <a href="#part1">Part 1 · Foundation</a>
+      <a href="#part2">Part 2 · Header</a>
+      <a href="#part3">Part 3 · Content Sections</a>
+      <a href="#part4">Part 4 · Footer</a>
+      <a href="#part5">Part 5 · Testing</a>
+      <a href="#part6">Part 6 · Advanced</a>
+      <a href="#commandments">The 10 Commandments</a>
+      <a href="#exercises">Practice Exercises</a>
+      <a href="#reference">Reference &amp; Troubleshooting</a>
+      <a href="#cheatsheet">Inline Style Cheat Sheet</a>
+      <a href="#patterns">Layout Patterns</a>
+      <a href="#esp">ESP Integration</a>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="content">
+
+    <!-- HERO -->
+    <div class="hero" id="overview">
+      <span class="eyebrow">📩 Tutorial · Reference · Practice</span>
+      <h1>Build production-ready<br><em>responsive HTML email</em><br>from the ground up.</h1>
+      <p class="lede">By the end of this guide you can hand-code a 600px, mobile-stacking, Outlook-safe, dark-mode-aware email template — test it in real inboxes, and confidently ship it through any ESP. Paired with a 43-minute video walkthrough and four hands-on exercises.</p>
+      <div class="hero-meta">
+        <span class="chip">🧱 6 build parts</span>
+        <span class="chip">⏱ 23 video chapters</span>
+        <span class="chip">🏋️ 4 exercises</span>
+        <span class="chip">📋 QA checklist</span>
+        <span class="chip">🌑 Dark-mode ready</span>
+      </div>
+      <div class="hero-cta">
+        <a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q" target="_blank" rel="noopener" class="btn btn-primary">▶ Watch the full tutorial</a>
+        <a href="#part1" class="btn btn-ghost">Start building →</a>
+      </div>
+    </div>
+
+    <!-- HOW TO USE -->
+    <div class="callout summary" style="margin-top:30px">
+      <div class="ic">🧭</div>
+      <div class="ct-body">
+        <p><b>Three ways to learn — pick one, or stack them.</b></p>
+        <ol style="margin:0">
+          <li><b>Video-first</b> → open the chapter map, play, and scrub to any timestamp. Each section maps 1:1 to a chapter.</li>
+          <li><b>Reference-first</b> → skip the video, go part by part, read the explanations and steal the code.</li>
+          <li><b>Practice-first</b> → jump to the exercises. Treat the parts as solution keys.</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- VIDEO + CHAPTER MAP -->
+    <section class="sec" id="video">
+      <span class="kicker"><span class="num">▶</span> Video</span>
+      <h2 class="sec-title">Video &amp; Chapter Map</h2>
+      <p class="sec-sub">The full 43-minute walkthrough with 23 timestamped moments. Every chapter maps to a section below — click any timestamp to jump straight to that moment on YouTube.</p>
+
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="position:relative;padding-bottom:56.25%;height:0;background:#171232">
+          <iframe style="position:absolute;inset:0;width:100%;height:100%;border:0" src="https://www.youtube-nocookie.com/embed/_G5OuTmuU0Q" title="Responsive HTML Email Tutorial" allowfullscreen loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <div class="parts-legend">
+        <span class="pl pl-setup"><span class="d"></span>Setup</span>
+        <span class="pl pl-p1"><span class="d"></span>P1 Foundation</span>
+        <span class="pl pl-p2"><span class="d"></span>P2 Header</span>
+        <span class="pl pl-p3"><span class="d"></span>P3 Content</span>
+        <span class="pl pl-p4"><span class="d"></span>P4 Footer</span>
+        <span class="pl pl-p5"><span class="d"></span>P5 Testing</span>
+      </div>
+
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>⏱ Time</th><th>Chapter</th><th>Part</th></tr></thead>
+          <tbody>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=0s" target="_blank" rel="noopener">0:00</a></td><td>Introduction</td><td><span class="badge-part pl-setup">Setup</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=30s" target="_blank" rel="noopener">0:30</a></td><td>HTML email design overview</td><td><span class="badge-part pl-setup">Setup</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=100s" target="_blank" rel="noopener">1:40</a></td><td>Tutorial files download</td><td><span class="badge-part pl-setup">Setup</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=181s" target="_blank" rel="noopener">3:01</a></td><td>VS Code text editor</td><td><span class="badge-part pl-setup">Setup</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=202s" target="_blank" rel="noopener">3:22</a></td><td><code>index.html</code> file info</td><td><span class="badge-part pl-setup">Setup</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=297s" target="_blank" rel="noopener">4:57</a></td><td><b>Centering the email template</b></td><td><span class="badge-part pl-p1">P1</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=378s" target="_blank" rel="noopener">6:18</a></td><td>Centering &amp; email width CSS</td><td><span class="badge-part pl-p1">P1</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=512s" target="_blank" rel="noopener">8:32</a></td><td>Top border HTML</td><td><span class="badge-part pl-p2">P2</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=562s" target="_blank" rel="noopener">9:22</a></td><td><b>Header two-column table</b></td><td><span class="badge-part pl-p2">P2</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=618s" target="_blank" rel="noopener">10:18</a></td><td>Logo HTML</td><td><span class="badge-part pl-p2">P2</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=720s" target="_blank" rel="noopener">12:00</a></td><td>Social media icons</td><td><span class="badge-part pl-p2">P2</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=821s" target="_blank" rel="noopener">13:41</a></td><td>Two-column header CSS</td><td><span class="badge-part pl-p2">P2</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=1043s" target="_blank" rel="noopener">17:23</a></td><td>Banner image HTML</td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=1125s" target="_blank" rel="noopener">18:45</a></td><td><b>Three-column section HTML</b></td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=1427s" target="_blank" rel="noopener">23:47</a></td><td>Three-column section CSS</td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=1601s" target="_blank" rel="noopener">26:41</a></td><td><b>Dark BG two-column HTML</b></td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=1868s" target="_blank" rel="noopener">31:08</a></td><td>Dark BG two-column CSS</td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=1945s" target="_blank" rel="noopener">32:25</a></td><td><b>Button CSS</b></td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=2008s" target="_blank" rel="noopener">33:28</a></td><td>Single column text + button</td><td><span class="badge-part pl-p3">P3</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=2210s" target="_blank" rel="noopener">36:50</a></td><td>Email footer HTML &amp; CSS</td><td><span class="badge-part pl-p4">P4</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=2405s" target="_blank" rel="noopener">40:05</a></td><td><b>Template completed</b></td><td><span class="badge-part pl-p5">P5</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=2454s" target="_blank" rel="noopener">40:54</a></td><td>Image hosting</td><td><span class="badge-part pl-p5">P5</span></td></tr>
+            <tr><td class="t-time"><a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q&t=2499s" target="_blank" rel="noopener">41:39</a></td><td>Litmus + Putsmail testing</td><td><span class="badge-part pl-p5">P5</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- CORE CONCEPTS -->
+    <section class="sec" id="concepts">
+      <span class="kicker"><span class="num">01</span> Foundations</span>
+      <h2 class="sec-title">Core Concepts — Read This First</h2>
+      <p class="sec-sub">Email HTML is not web HTML. Understanding <em>why</em> saves you hours of debugging phantom gaps and collapsed layouts.</p>
+
+      <div class="callout warning">
+        <div class="ic">⚠️</div>
+        <div class="ct-body">
+          <p><b>Why email HTML is not web HTML.</b> Email clients are 20 years out of date compared to browsers. Microsoft Outlook (Windows) still uses the <b>Word rendering engine</b>. Gmail strips <code>&lt;style&gt;</code> on forward. Yahoo rewrites class names. Plan for the worst client, not the best — and everything else gets better for free.</p>
+        </div>
+      </div>
+
+      <h3>🎯 The Responsive Design Spectrum</h3>
+      <p>Five approaches, one clear winner for production. Compares fluid → fixed → responsive → hybrid → mobile-first with pros, cons, and support ratings.</p>
+      <div class="spectrum">
+        <div class="sp"><h4>Fluid</h4><p>Percentages only. Simplest, but text can get tiny on small screens.</p></div>
+        <div class="sp"><h4>Fixed</h4><p>Locked to 600px. Phones zoom out and tap targets collapse.</p></div>
+        <div class="sp"><h4>Responsive</h4><p>Media queries swap layout at 480px. Gmail-app respects them, Outlook doesn't.</p></div>
+        <div class="sp best"><span class="tagpill">✓ Use this</span><h4>Hybrid</h4><p><code>max-width</code> + <code>min-width</code> + ghost tables. Works everywhere. The answer for production.</p></div>
+        <div class="sp"><h4>Mobile-first</h4><p>Stack by default, grow wider at desktop. Fast on phones, more work on desktop.</p></div>
+      </div>
+
+      <h3>🚫 Why we still use tables</h3>
+      <div class="callout note">
+        <div class="ic">📐</div>
+        <div class="ct-body"><p>Outlook on Windows renders HTML with Microsoft Word. <b>No flexbox. No grid. No modern CSS layout at all.</b> Tables are the only layout primitive that renders identically everywhere since Outlook Express (~1997). Div + flexbox collapses in Outlook's Word engine while an identical table layout renders perfectly.</p></div>
+      </div>
+
+      <h3>🧩 Email client CSS support — the three tiers</h3>
+      <p>A color-coded mental model: 7 clients × 8 CSS features. Design around three safety tiers.</p>
+      <div class="tiers">
+        <div class="tier tier1"><div class="th"><span class="n">1</span> Always safe</div><p>Basic typography, inline colors, padding on <code>&lt;td&gt;</code>, nested tables, anchor tags.</p></div>
+        <div class="tier tier2"><div class="th"><span class="n">2</span> Mostly safe</div><p><code>border-radius</code>, background images, media queries, web fonts with fallback.</p></div>
+        <div class="tier tier3"><div class="th"><span class="n">3</span> Fragile</div><p>Flexbox, grid, CSS animations, SVG, pseudo-classes. Degrade gracefully or avoid.</p></div>
+      </div>
+    </section>
+
+    <!-- SETUP -->
+    <section class="sec" id="setup">
+      <span class="kicker"><span class="num">02</span> Setup</span>
+      <h2 class="sec-title">Prerequisites &amp; Setup</h2>
+      <p class="sec-sub">What to install before you write a single line of code.</p>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h4 style="margin-top:0">✏️ Editor &amp; preview</h4>
+          <ul style="margin-bottom:0">
+            <li><a href="https://code.visualstudio.com/" target="_blank" rel="noopener">Visual Studio Code</a> — the video uses this. Any editor works.</li>
+            <li>Extensions: <em>Live Server</em>, <em>Prettier</em>, <em>Highlight Matching Tag</em>.</li>
+            <li>Chrome/Firefox DevTools responsive mode (⌘⇧M).</li>
+            <li>Primary widths: <b>375×667</b> (iPhone SE) and <b>1280×800</b> (desktop).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">🧪 Testing (later, not required to build)</h4>
+          <ul style="margin-bottom:0">
+            <li><a href="https://litmus.com/" target="_blank" rel="noopener">Litmus</a> — paid, 90+ clients. Industry standard.</li>
+            <li><a href="https://www.emailonacid.com/" target="_blank" rel="noopener">Email on Acid</a> — paid alternative.</li>
+            <li><a href="https://putsmail.com/" target="_blank" rel="noopener">Putsmail</a> — free. Send HTML to your own inbox.</li>
+            <li>A real Gmail + Outlook.com + iOS Mail seed is worth $100 of tools.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>📁 index.html skeleton — your starting point</h3>
+      <div class="codewrap" data-lang="html">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+  "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"&gt;
+&lt;html xmlns="http://www.w3.org/1999/xhtml" lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;meta http-equiv="X-UA-Compatible" content="IE=edge"&gt;
+  &lt;meta name="color-scheme" content="light dark"&gt;
+  &lt;meta name="supported-color-schemes" content="light dark"&gt;
+  &lt;title&gt;Responsive Email Template&lt;/title&gt;
+  &lt;style&gt;
+    /* reset + base + media queries go here */
+    body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
+    table { border-collapse:collapse; mso-table-lspace:0; mso-table-rspace:0; }
+    img  { display:block; border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body style="margin:0; padding:0; background:#F5EFE4;"&gt;
+  &lt;center class="wrapper" style="width:100%; background:#F5EFE4;"&gt;
+    &lt;table class="main" width="600" cellpadding="0" cellspacing="0" border="0" role="presentation"&gt;
+      &lt;!-- Header / Body / Footer rows go here --&gt;
+    &lt;/table&gt;
+  &lt;/center&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- PART 1 -->
+    <section class="sec" id="part1">
+      <span class="kicker"><span class="num">P1</span> Build · video 4:57 → 6:18</span>
+      <h2 class="sec-title">Part 1 — Foundation</h2>
+      <div class="goal"><span class="g-ic">🎯</span><div><span class="g-label">Goal</span><p>A centered, 600px-wide container that renders identically in Outlook and Gmail.</p></div></div>
+
+      <p><b>The structure:</b> <code>&lt;body&gt;</code> → <code>&lt;center class="wrapper"&gt;</code> → <code>&lt;table class="main" width="600"&gt;</code>. Two containers is not redundant — the wrapper centers, the main table sets the 600px. Use <code>width="600"</code> as an <b>HTML attribute</b>, not just CSS: Outlook ignores CSS width on tables.</p>
+
+      <h3>🧱 The centering pattern</h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;body style="margin:0; padding:0; background:#F5EFE4;"&gt;
+  &lt;center class="wrapper" style="width:100%; background:#F5EFE4;"&gt;
+    &lt;!--[if mso | IE]&gt;
+    &lt;table width="600" align="center" cellpadding="0" cellspacing="0" border="0" role="presentation"&gt;
+      &lt;tr&gt;&lt;td&gt;
+    &lt;![endif]--&gt;
+    &lt;table class="main"
+           width="600" align="center" cellpadding="0" cellspacing="0" border="0"
+           role="presentation"
+           style="margin:0 auto; width:100%; max-width:600px; background:#FFFFFF;"&gt;
+      &lt;tr&gt;&lt;td style="padding:0;"&gt;
+        &lt;!-- all email content goes here --&gt;
+      &lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;!--[if mso | IE]&gt;
+      &lt;/td&gt;&lt;/tr&gt;
+    &lt;/table&gt;
+    &lt;![endif]--&gt;
+  &lt;/center&gt;
+&lt;/body&gt;</code></pre>
+      </div>
+
+      <h3>💡 Common Part 1 gotchas</h3>
+      <ul>
+        <li><code>role="presentation"</code> on every layout table silences screen readers from announcing "table of X rows."</li>
+        <li><code>cellpadding="0" cellspacing="0" border="0"</code> is belt-and-braces — some clients ignore CSS resets on tables.</li>
+        <li><b>Never</b> set padding on the <code>&lt;table&gt;</code> itself for Outlook. Use <code>padding</code> on the inner <code>&lt;td&gt;</code>.</li>
+        <li>Keep <code>max-width:600px</code> so the email shrinks naturally before the mobile breakpoint even kicks in.</li>
+      </ul>
+    </section>
+
+    <!-- PART 2 -->
+    <section class="sec" id="part2">
+      <span class="kicker"><span class="num">P2</span> Build · video 8:32 → 13:41</span>
+      <h2 class="sec-title">Part 2 — Header</h2>
+      <div class="goal"><span class="g-ic">🎨</span><div><span class="g-label">Goal</span><p>A two-column header — logo on the left, social icons on the right — that collapses cleanly on mobile.</p></div></div>
+
+      <p>A header row has three sub-elements the video walks through: the top accent border (8:32), the two-column table holding logo + icons (9:22), and the styling layer (13:41).</p>
+
+      <h3>🧱 Top border + two-column header</h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;!-- top accent bar --&gt;
+&lt;tr&gt;
+  &lt;td style="height:6px; background:#7C5CFF; line-height:6px; font-size:0;"&gt;&amp;nbsp;&lt;/td&gt;
+&lt;/tr&gt;
+
+&lt;!-- header row --&gt;
+&lt;tr&gt;
+  &lt;td style="padding:24px; background:#FFFFFF;"&gt;
+    &lt;table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"&gt;
+      &lt;tr&gt;
+        &lt;td width="50%" align="left" valign="middle" style="font-size:0;"&gt;
+          &lt;a href="https://brand.example/" style="text-decoration:none;"&gt;
+            &lt;img src="https://cdn.example/logo.png" alt="brand"
+                 width="120" height="32"
+                 style="display:block; border:0; width:120px; height:auto;"&gt;
+          &lt;/a&gt;
+        &lt;/td&gt;
+        &lt;td width="50%" align="right" valign="middle" style="font-size:0;"&gt;
+          &lt;a href="https://instagram.com/brand"&gt;&lt;img src="https://cdn.example/ig.png" alt="Instagram" width="24" height="24" style="display:inline-block; margin-left:10px;"&gt;&lt;/a&gt;
+          &lt;a href="https://x.com/brand"&gt;&lt;img src="https://cdn.example/x.png" alt="X" width="24" height="24" style="display:inline-block; margin-left:10px;"&gt;&lt;/a&gt;
+          &lt;a href="https://tiktok.com/@brand"&gt;&lt;img src="https://cdn.example/tt.png" alt="TikTok" width="24" height="24" style="display:inline-block; margin-left:10px;"&gt;&lt;/a&gt;
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    &lt;/table&gt;
+  &lt;/td&gt;
+&lt;/tr&gt;</code></pre>
+      </div>
+
+      <h3>💡 Dark section design tips</h3>
+      <ul>
+        <li>Headers on dark backgrounds need <b>white-on-dark logos</b> (SVG is ideal; PNG with transparent BG is safe).</li>
+        <li>Always set <code>bgcolor</code> as an HTML attribute <b>and</b> <code>background</code> in inline CSS — Outlook respects the attribute, Gmail respects the style.</li>
+        <li>Mind the auto-inversion in iOS Mail. A dark header with a dark logo can vanish after Apple inverts it.</li>
+      </ul>
+    </section>
+
+    <!-- PART 3 -->
+    <section class="sec" id="part3">
+      <span class="kicker"><span class="num">P3</span> Build · video 17:23 → 33:28</span>
+      <h2 class="sec-title">Part 3 — Content Sections</h2>
+      <div class="goal"><span class="g-ic">📸</span><div><span class="g-label">Goal</span><p>Three re-usable content blocks — hero banner, feature grid, dark promo + CTA button — that stack on mobile.</p></div></div>
+
+      <h3>🖼 3.1 Banner image <span style="font-weight:400;color:var(--muted);font-size:15px">(17:23)</span></h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;tr&gt;
+  &lt;td style="padding:0; font-size:0; line-height:0;"&gt;
+    &lt;a href="https://brand.example/sale"&gt;
+      &lt;img src="https://cdn.example/hero.jpg"
+           alt="Spring sale — up to 40% off"
+           width="600"
+           style="display:block; width:100%; max-width:600px; height:auto; border:0;"&gt;
+    &lt;/a&gt;
+  &lt;/td&gt;
+&lt;/tr&gt;</code></pre>
+      </div>
+      <div class="callout tip"><div class="ic">💡</div><div class="ct-body"><p>The <code>font-size:0; line-height:0;</code> kills the mystery 4px gap under images in Outlook.com.</p></div></div>
+
+      <h3>📐 3.2 Three-column section <span style="font-weight:400;color:var(--muted);font-size:15px">(18:45 → 23:47)</span></h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;tr&gt;
+  &lt;td style="padding:32px 16px; background:#FFFFFF;"&gt;
+    &lt;table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"&gt;
+      &lt;tr&gt;
+        &lt;!-- col 1 --&gt;
+        &lt;td class="col" width="33%" align="center" valign="top" style="padding:12px; vertical-align:top;"&gt;
+          &lt;img src="https://cdn.example/icon1.png" alt="" width="48" height="48" style="display:block; margin:0 auto;"&gt;
+          &lt;h3 style="margin:12px 0 4px; font:700 18px/1.2 Arial,sans-serif; color:#2B2620;"&gt;Fast Delivery&lt;/h3&gt;
+          &lt;p style="margin:0; font:400 13px/1.5 Arial,sans-serif; color:#7A7068;"&gt;Ships within 24 hours.&lt;/p&gt;
+        &lt;/td&gt;
+        &lt;!-- col 2 / col 3 identical --&gt;
+      &lt;/tr&gt;
+    &lt;/table&gt;
+  &lt;/td&gt;
+&lt;/tr&gt;</code></pre>
+      </div>
+      <h4>Responsive rule — add to your <code>&lt;style&gt;</code> block</h4>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">css</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>@media only screen and (max-width:480px) {
+  .col {
+    width:100% !important;
+    display:block !important;
+    padding-bottom:20px !important;
+  }
+}</code></pre>
+      </div>
+
+      <h3>🌑 3.3 Dark two-column promo <span style="font-weight:400;color:var(--muted);font-size:15px">(26:41 → 31:08)</span></h3>
+      <p>Inverted-palette module — good for sales callouts. Don't forget <code>color:#FFFFFF !important</code> on every text element — Gmail will flip it to black on its own dark theme.</p>
+
+      <h3>🔘 3.4 The "bulletproof button" <span style="font-weight:400;color:var(--muted);font-size:15px">(32:25)</span></h3>
+      <div class="callout warning"><div class="ic">⚠️</div><div class="ct-body"><p><b>Do NOT style a <code>&lt;button&gt;</code> or plain <code>&lt;a&gt;</code>.</b> Outlook will ignore your padding and the click target shrinks to the text.</p></div></div>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center"&gt;
+  &lt;tr&gt;
+    &lt;td align="center" bgcolor="#7C5CFF"
+        style="border-radius:6px; background:#7C5CFF; mso-padding-alt:0;"&gt;
+      &lt;a href="https://brand.example/shop"
+         style="display:inline-block;
+                padding:14px 28px;
+                font:700 16px/1 Arial,sans-serif;
+                color:#FFFFFF;
+                text-decoration:none;
+                border-radius:6px;"&gt;
+        Shop the sale →
+      &lt;/a&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+      </div>
+      <ul class="checklist">
+        <li><span class="box">✓</span> <code>display:inline-block</code> on the <code>&lt;a&gt;</code></li>
+        <li><span class="box">✓</span> Padding on the <code>&lt;a&gt;</code>, not the <code>&lt;td&gt;</code></li>
+        <li><span class="box">✓</span> <code>mso-padding-alt:0</code> to silence Outlook's extra padding</li>
+        <li><span class="box">✓</span> <code>line-height:1</code> prevents a tall button in Outlook</li>
+        <li><span class="box">✓</span> <code>bgcolor</code> + inline <code>background</code> for belt-and-braces</li>
+      </ul>
+
+      <h3>📝 3.5 Single-column text + button <span style="font-weight:400;color:var(--muted);font-size:15px">(33:28)</span></h3>
+      <p>The default module everyone forgets about. One <code>&lt;td&gt;</code>, <code>padding:24px 32px</code>, a headline, a paragraph, a button.</p>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;tr&gt;
+  &lt;td style="padding:32px; background:#FAF6ED; text-align:center;"&gt;
+    &lt;h2 style="margin:0 0 12px; font:700 22px/1.2 Arial,sans-serif; color:#2B2620;"&gt;
+      Questions? We've got answers.
+    &lt;/h2&gt;
+    &lt;p style="margin:0 0 24px; font:400 14px/1.6 Arial,sans-serif; color:#5A5048;"&gt;
+      Reply to this email any time — a real human on our team will get back to you within 24 hours.
+    &lt;/p&gt;
+    &lt;!-- insert bulletproof button here --&gt;
+  &lt;/td&gt;
+&lt;/tr&gt;</code></pre>
+      </div>
+    </section>
+
+    <!-- PART 4 -->
+    <section class="sec" id="part4">
+      <span class="kicker"><span class="num">P4</span> Build · video 36:50</span>
+      <h2 class="sec-title">Part 4 — Footer</h2>
+      <div class="goal"><span class="g-ic">🦶</span><div><span class="g-label">Goal</span><p>A compliant, trust-building footer with unsubscribe + address + preference links.</p></div></div>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;tr&gt;
+  &lt;td style="padding:24px 32px; background:#2B2620; text-align:center;"&gt;
+    &lt;p style="margin:0 0 10px; font:400 11px/1.5 Arial,sans-serif; color:#CFC6B8;"&gt;
+      © 2026 Brand Co. · 123 Main St, San Francisco, CA 94103
+    &lt;/p&gt;
+    &lt;p style="margin:0; font:400 11px/1.5 Arial,sans-serif; color:#CFC6B8;"&gt;
+      &lt;a href="{{unsubscribe}}" style="color:#FFFFFF; text-decoration:underline;"&gt;Unsubscribe&lt;/a&gt;  ·
+      &lt;a href="{{preferences}}" style="color:#FFFFFF; text-decoration:underline;"&gt;Preferences&lt;/a&gt;  ·
+      &lt;a href="{{view_online}}" style="color:#FFFFFF; text-decoration:underline;"&gt;View in browser&lt;/a&gt;
+    &lt;/p&gt;
+  &lt;/td&gt;
+&lt;/tr&gt;</code></pre>
+      </div>
+      <div class="callout info">
+        <div class="ic">⚖️</div>
+        <div class="ct-body">
+          <p><b>Legal non-negotiables</b> (US CAN-SPAM · UK PECR · Canada CASL · EU GDPR all agree here):</p>
+          <ol style="margin:0"><li>A physical mailing address.</li><li>A working, one-click unsubscribe.</li><li>Clear identification of who sent it.</li></ol>
+          <p style="margin:10px 0 0">Everything else is brand polish.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 5 -->
+    <section class="sec" id="part5">
+      <span class="kicker"><span class="num">P5</span> Build · video 40:05 → 41:39</span>
+      <h2 class="sec-title">Part 5 — Completion &amp; Testing</h2>
+      <div class="goal"><span class="g-ic">🧪</span><div><span class="g-label">Goal</span><p>A repeatable QA workflow — catch rendering issues before your subscribers do.</p></div></div>
+
+      <h3>✅ The five-gate testing workflow</h3>
+      <p>Pipeline: Dev (~2 min) → Self-Send (~5 min) → Render Farm (~15 min) → QA Checklist (~10 min) → Seed List (~20 min). Total QA ≈ 50 min per email.</p>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div class="card" style="margin:6px 0"><h4 style="margin-top:0">1 · Dev <span style="color:var(--muted);font-weight:400">~2 min</span></h4><p style="margin:0;font-size:14px;color:var(--ink-3)">Write with Live Server; resize the browser to 375px and 1280px.</p></div>
+        <div class="card" style="margin:6px 0"><h4 style="margin-top:0">2 · Self-send <span style="color:var(--muted);font-weight:400">~5 min</span></h4><p style="margin:0;font-size:14px;color:var(--ink-3)">Mail yourself through Putsmail or your ESP's test feature.</p></div>
+        <div class="card" style="margin:6px 0"><h4 style="margin-top:0">3 · Render farm <span style="color:var(--muted);font-weight:400">~15 min</span></h4><p style="margin:0;font-size:14px;color:var(--ink-3)">Litmus / Email on Acid for screenshots across 90+ clients.</p></div>
+        <div class="card" style="margin:6px 0"><h4 style="margin-top:0">4 · QA checklist <span style="color:var(--muted);font-weight:400">~10 min</span></h4><p style="margin:0;font-size:14px;color:var(--ink-3)">Links work, alt text present, dark mode renders, images-off legible.</p></div>
+        <div class="card" style="margin:6px 0"><h4 style="margin-top:0">5 · Seed list <span style="color:var(--muted);font-weight:400">~20 min</span></h4><p style="margin:0;font-size:14px;color:var(--ink-3)">5–10 real inboxes across Gmail, Outlook.com, Outlook Desktop, iOS Mail, Yahoo.</p></div>
+      </div>
+
+      <h3>📡 Image hosting <span style="font-weight:400;color:var(--muted);font-size:15px">(40:54)</span></h3>
+      <ul>
+        <li>Host on a dedicated image CDN (Cloudinary, imgix, your own S3 + CloudFront) — never on a corporate site that might 404 next quarter.</li>
+        <li>Always serve at 2× retina (a 300px slot → 600px image) and set <code>width="300"</code> to avoid blur.</li>
+        <li>Keep total email weight <b>under 100 KB</b> — Gmail clips messages above 102 KB, cutting off your unsubscribe link.</li>
+      </ul>
+
+      <h3>🧰 QA checklist — copy into every ticket</h3>
+      <ul class="checklist two">
+        <li><span class="box">✓</span> Renders correctly in Gmail (web + Android + iOS)</li>
+        <li><span class="box">✓</span> Renders correctly in Outlook.com</li>
+        <li><span class="box">✓</span> Renders correctly in Outlook 365 desktop (Windows)</li>
+        <li><span class="box">✓</span> Renders correctly in Apple Mail (iOS + macOS)</li>
+        <li><span class="box">✓</span> Renders with images <b>disabled</b> — still scannable?</li>
+        <li><span class="box">✓</span> Renders in dark mode — no inverted logos</li>
+        <li><span class="box">✓</span> All links tested (no placeholders)</li>
+        <li><span class="box">✓</span> Alt text on every meaningful image</li>
+        <li><span class="box">✓</span> Unsubscribe link works and lands on the right page</li>
+        <li><span class="box">✓</span> Preheader text set (40–90 chars after the subject)</li>
+        <li><span class="box">✓</span> Total weight under 100 KB</li>
+        <li><span class="box">✓</span> Subject line tested at 30-char and 60-char widths</li>
+      </ul>
+    </section>
+
+    <!-- PART 6 -->
+    <section class="sec" id="part6">
+      <span class="kicker"><span class="num">P6</span> Advanced</span>
+      <h2 class="sec-title">Part 6 — Advanced Topics</h2>
+      <p class="sec-sub">Media queries, VML backgrounds, dark-mode strategy, preheaders, and Outlook conditionals.</p>
+
+      <h3>📡 Media queries for email — syntax + pitfalls</h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">css</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>/* Mobile stack — anything under 480px */
+@media only screen and (max-width:480px) {
+  .col            { width:100% !important; display:block !important; }
+  .hero-heading   { font-size:22px !important; line-height:1.3 !important; }
+  .hide-on-mobile { display:none !important; }
+}
+
+/* Gmail-app hook — Gmail iOS/Android reads this */
+@media screen and (max-width:480px) and (max-device-width:480px) {
+  /* gmail-app-only overrides */
+}</code></pre>
+      </div>
+      <ul>
+        <li><code>!important</code> on every override — Gmail adds its own class rules that override yours without it.</li>
+        <li><code>only screen</code> prevents Outlook from applying the rules.</li>
+        <li>Gmail ignores classes unless they're inline-mergeable — test before you rely on them.</li>
+      </ul>
+
+      <h3>🎨 VML for Outlook backgrounds</h3>
+      <p>Background images on a <code>&lt;td&gt;</code> do not work in Outlook desktop. VML (Vector Markup Language, a circa-1999 Microsoft format) is the fallback.</p>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;!--[if gte mso 9]&gt;
+&lt;v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false"
+        style="width:600px; height:300px;"&gt;
+  &lt;v:fill type="frame" src="https://cdn.example/hero.jpg" color="#7C5CFF"/&gt;
+  &lt;v:textbox inset="0,0,0,0"&gt;
+&lt;![endif]--&gt;
+  &lt;div style="background-image:url('https://cdn.example/hero.jpg'); background-size:cover; width:600px; height:300px;"&gt;
+    &lt;!-- overlay content --&gt;
+  &lt;/div&gt;
+&lt;!--[if gte mso 9]&gt;
+  &lt;/v:textbox&gt;
+&lt;/v:rect&gt;
+&lt;![endif]--&gt;</code></pre>
+      </div>
+
+      <h3>🌑 Dark mode strategies</h3>
+      <div class="grid grid-3">
+        <div class="sp"><h4>Leave it <span style="color:var(--muted);font-weight:400">0 hrs</span></h4><p><code>&lt;meta name="color-scheme" content="light"&gt;</code> tells clients not to auto-invert. Fastest ship, colors may shift.</p></div>
+        <div class="sp best"><span class="tagpill">✓ ~1 hr</span><h4>Opt-in</h4><p><code>color-scheme: light dark</code> + <code>supported-color-schemes</code>. Apple Mail respects it without extra CSS.</p></div>
+        <div class="sp"><h4>Full override <span style="color:var(--muted);font-weight:400">~6 hrs</span></h4><p><code>@media (prefers-color-scheme: dark)</code>. Total control, breaks in Outlook.</p></div>
+      </div>
+      <div class="callout note"><div class="ic">🐞</div><div class="ct-body"><p><b>Test-fixture gotcha:</b> Gmail app on Android has its own forced dark mode that ignores all three. Always preview there.</p></div></div>
+
+      <h3>💬 Preheader text — the hidden preview line</h3>
+      <p>The preheader is the 40–90 characters that appear after the subject line in most inbox previews. Without it, clients pull the first text in your email (often "View in browser" or alt text). Control it explicitly:</p>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;!-- Place immediately after &lt;body&gt; opening tag --&gt;
+&lt;div style="display:none; max-height:0; overflow:hidden; mso-hide:all;"&gt;
+  Your preheader text goes here — keep it 40–90 chars.
+  &lt;!-- Pad with invisible characters to prevent inbox from pulling body text --&gt;
+  &amp;zwnj;&amp;nbsp;&amp;zwnj;&amp;nbsp;&amp;zwnj;&amp;nbsp;&amp;zwnj;&amp;nbsp;&amp;zwnj;&amp;nbsp;
+&lt;/div&gt;</code></pre>
+      </div>
+      <p><b>Why the zero-width joiners?</b> Without padding, some clients (Gmail, Yahoo) pull the next visible text after your preheader to fill the preview pane. The <code>&amp;zwnj;&amp;nbsp;</code> pattern creates invisible whitespace that pushes body content out of the preview window.</p>
+
+      <h3>🧠 Outlook conditional comments reference</h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">html</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>&lt;!--[if mso]&gt;           any Outlook using Word (2007+)
+&lt;!--[if gte mso 9]&gt;     Outlook 2000+
+&lt;!--[if !mso]&gt;&lt;!--&gt;     everything EXCEPT Outlook-Word
+&lt;!--&lt;![endif]--&gt;
+&lt;!--[if IE]&gt;            Outlook.com Legacy + IE</code></pre>
+      </div>
+      <ul>
+        <li>Put Outlook-only markup inside <code>[if mso]</code>.</li>
+        <li>Put Gmail-only fallback inside the <code>[if !mso]</code> wrapper (the weird empty-comment trick).</li>
+      </ul>
+    </section>
+
+    <!-- 10 COMMANDMENTS -->
+    <section class="sec" id="commandments">
+      <span class="kicker"><span class="num">★</span> Quick reference</span>
+      <h2 class="sec-title">The 10 Commandments of HTML Email</h2>
+      <p class="sec-sub">Print this and pin it above your monitor.</p>
+      <div class="command">
+        <div class="cmd"><span class="n">1</span><p><b>Use tables for layout.</b> No divs, no flex, no grid.</p></div>
+        <div class="cmd"><span class="n">2</span><p><b>600px max-width.</b> The industry-standard container.</p></div>
+        <div class="cmd"><span class="n">3</span><p><b>Inline your CSS.</b> <code>&lt;style&gt;</code> tags get stripped on forward.</p></div>
+        <div class="cmd"><span class="n">4</span><p><b><code>role="presentation"</code></b> on every layout table.</p></div>
+        <div class="cmd"><span class="n">5</span><p><b><code>width</code> as an HTML attribute</b>, not just CSS.</p></div>
+        <div class="cmd"><span class="n">6</span><p><b><code>display:block</code> on every <code>&lt;img&gt;</code>.</b> Kills phantom gaps.</p></div>
+        <div class="cmd"><span class="n">7</span><p><b><code>alt</code> text on every image.</b> 43% of Outlook users start with images off.</p></div>
+        <div class="cmd"><span class="n">8</span><p><b><code>!important</code> on every responsive override.</b> Gmail injects its own styles.</p></div>
+        <div class="cmd"><span class="n">9</span><p><b>Stay under 100 KB.</b> Gmail clips above 102 KB.</p></div>
+        <div class="cmd"><span class="n">10</span><p><b>Test before send, every time.</b> No exceptions.</p></div>
+      </div>
+    </section>
+
+    <!-- EXERCISES -->
+    <section class="sec" id="exercises">
+      <span class="kicker"><span class="num">🏋️</span> Practice</span>
+      <h2 class="sec-title">Practice Exercises</h2>
+      <p class="sec-sub">Work through these in order — each teaches one part of the template. Solutions are the code blocks above. 🟢 Beginner · 🟡 Intermediate · 🔴 Advanced.</p>
+      <div class="callout info"><div class="ic">🧭</div><div class="ct-body"><p><b>Progression:</b> Exercises 1–2 teach foundation patterns. Exercise 3 introduces responsive CSS. Exercise 4 is the full build — don't attempt it until you've completed 1–3.</p></div></div>
+
+      <div class="ex">
+        <div class="ex-head"><span class="ex-lvl lvl-g">🟢 Beginner</span><h3>Exercise 1 — Basic Skeleton</h3><span class="ex-time">30 min</span></div>
+        <div class="ex-body">
+          <p><b>Build:</b> an empty 600px centered container with a colored background and a top accent border.</p>
+          <span class="lbl">Spec</span>
+          <ul><li>DOCTYPE + head with meta + color-scheme meta</li><li><code>&lt;body&gt;</code> → <code>&lt;center class="wrapper"&gt;</code> → <code>&lt;table class="main" width="600"&gt;</code></li><li>6px top border in your accent color</li><li>No content inside yet — just the frame</li></ul>
+          <span class="lbl">Test</span>
+          <p>Open in Chrome. Resize from 1280px to 320px. The table should stay centered and not exceed 600px. Outlook.com web should show the container.</p>
+          <span class="lbl">Success criteria</span>
+          <ul class="checklist"><li><span class="box">✓</span> Opens without console errors</li><li><span class="box">✓</span> Centered on desktop</li><li><span class="box">✓</span> Inline CSS only (no <code>&lt;style&gt;</code> block yet)</li><li><span class="box">✓</span> Validates at validator.w3.org</li></ul>
+        </div>
+      </div>
+
+      <div class="ex">
+        <div class="ex-head"><span class="ex-lvl lvl-g">🟢 Beginner</span><h3>Exercise 2 — Header Row</h3><span class="ex-time">30 min</span></div>
+        <div class="ex-body">
+          <p><b>Build:</b> the two-column header with a logo image on the left and three social icons on the right.</p>
+          <span class="lbl">Spec</span>
+          <ul><li>Nested table inside the main table's first <code>&lt;td&gt;</code></li><li>Left cell <code>width="50%" align="left"</code> — logo 120×32</li><li>Right cell <code>width="50%" align="right"</code> — three 24×24 social icons with 10px gap</li><li>24px padding around the whole row</li></ul>
+          <span class="lbl">Test</span>
+          <p>Logo and icons vertical-aligned in the middle on desktop. On mobile (375px), both cells may still be side-by-side — that's fine for now.</p>
+          <span class="lbl">Stretch</span>
+          <p>Add the media query that stacks them on mobile.</p>
+        </div>
+      </div>
+
+      <div class="ex">
+        <div class="ex-head"><span class="ex-lvl lvl-y">🟡 Intermediate</span><h3>Exercise 3 — Three-column feature grid</h3><span class="ex-time">45 min</span></div>
+        <div class="ex-body">
+          <p><b>Build:</b> a row of three feature cards (icon + headline + paragraph) that stack vertically under 480px.</p>
+          <span class="lbl">Spec</span>
+          <ul><li>Nested table with three <code>&lt;td class="col" width="33%"&gt;</code> cells</li><li>Icon 48×48, <code>&lt;h3&gt;</code>, <code>&lt;p&gt;</code> stacked inside each</li><li>Media query switching <code>.col</code> to <code>width:100% !important; display:block !important;</code> below 480px</li><li>16px vertical gap between stacked cards</li></ul>
+          <span class="lbl">Test</span>
+          <ul><li>Desktop → three columns, evenly spaced</li><li>Mobile → one column, readable line-length, spacing visible</li><li>Outlook desktop → three columns (the <code>&lt;td&gt;</code>s naturally stay side-by-side)</li></ul>
+          <span class="lbl">Stretch</span>
+          <p>Add a hover state (<code>:hover</code>) — it'll only work in Apple Mail + web clients, which is fine.</p>
+        </div>
+      </div>
+
+      <div class="ex">
+        <div class="ex-head"><span class="ex-lvl lvl-r">🔴 Advanced</span><h3>Exercise 4 — Full Email Build</h3><span class="ex-time">2–3 hrs</span></div>
+        <div class="ex-body">
+          <p><b>Build:</b> the complete template — header, hero banner, three-column feature grid, dark promo module, single-column text + button, footer.</p>
+          <span class="lbl">Spec</span>
+          <ul><li>All six modules connected in a single file</li><li>Working media queries for mobile stack</li><li>A bulletproof button in the promo module</li><li>A compliant footer with unsubscribe + address</li><li>Under 100 KB total (including remote images)</li></ul>
+          <span class="lbl">Test</span>
+          <ul><li>Self-send through Putsmail to Gmail + Outlook.com + iOS Mail</li><li>Render check in Litmus across Outlook 365, Apple Mail iOS, Gmail Android</li><li>Open with images disabled — does the hierarchy survive?</li><li>Open in dark mode — do your logos stay visible?</li></ul>
+          <span class="lbl">Success criteria</span>
+          <ul class="checklist"><li><span class="box">✓</span> Passes the Part 5 QA checklist</li><li><span class="box">✓</span> Renders identically in Gmail-web and Outlook 365 desktop</li><li><span class="box">✓</span> Mobile stack works in iOS Mail and Gmail-app</li><li><span class="box">✓</span> Total weight under 100 KB</li><li><span class="box">✓</span> No broken links, no placeholder text</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFERENCE -->
+    <section class="sec" id="reference">
+      <span class="kicker"><span class="num">📚</span> Reference</span>
+      <h2 class="sec-title">Reference &amp; Troubleshooting</h2>
+
+      <h3>♿ Accessibility in HTML email</h3>
+      <p>Accessibility isn't optional — 43% of Outlook users start with images disabled, and screen readers are more common than you think.</p>
+      <ul>
+        <li><code>role="presentation"</code> on every layout table (prevents screen readers announcing table structure)</li>
+        <li><code>alt</code> text on every meaningful image (describe the content, not the file name)</li>
+        <li><code>alt=""</code> on decorative images (spacers, borders, repeated icons)</li>
+        <li>Minimum 14px body text, 22px headings — smaller fails on mobile</li>
+        <li>Color contrast ≥ 4.5:1 for body text, 3:1 for large text</li>
+        <li>Semantic heading hierarchy: one <code>&lt;h1&gt;</code> per email, <code>&lt;h2&gt;</code> for sections</li>
+        <li><code>lang="en"</code> on the <code>&lt;html&gt;</code> tag for correct screen-reader pronunciation</li>
+        <li>Never use "click here" — use descriptive link text like "Shop the spring collection"</li>
+      </ul>
+
+      <h3>🖼 Image sizing reference</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Slot</th><th>Display Width</th><th>Source (2× retina)</th><th>Format</th></tr></thead>
+          <tbody>
+            <tr><td>Hero banner</td><td>600px</td><td>1200px</td><td>JPG (80% quality)</td></tr>
+            <tr><td>Two-column image</td><td>280px</td><td>560px</td><td>JPG or PNG</td></tr>
+            <tr><td>Feature icon</td><td>48px</td><td>96px</td><td>PNG (transparent)</td></tr>
+            <tr><td>Logo</td><td>120px</td><td>240px</td><td>PNG (transparent)</td></tr>
+            <tr><td>Social icon</td><td>24px</td><td>48px</td><td>PNG (transparent)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout tip"><div class="ic">🎯</div><div class="ct-body"><p><b>Total email weight target: under 100 KB</b> (including HTML). Gmail clips messages over 102 KB, cutting off your footer and unsubscribe link. Compress images externally — TinyPNG or Cloudinary auto-optimize.</p></div></div>
+
+      <h3>🔗 Essential external resources</h3>
+      <div class="grid grid-2">
+        <a class="card" style="margin:0" href="https://www.caniemail.com/" target="_blank" rel="noopener"><b>Can I Email →</b><br><span style="color:var(--ink-3);font-size:14px">Can I Use, but for email clients</span></a>
+        <a class="card" style="margin:0" href="https://www.goodemailcode.com/" target="_blank" rel="noopener"><b>Good Email Code →</b><br><span style="color:var(--ink-3);font-size:14px">Snippet library</span></a>
+        <a class="card" style="margin:0" href="https://htmlemailboilerplate.com/" target="_blank" rel="noopener"><b>HTML Email Boilerplate →</b><br><span style="color:var(--ink-3);font-size:14px">Battle-tested starter</span></a>
+        <a class="card" style="margin:0" href="https://www.emailonacid.com/blog/" target="_blank" rel="noopener"><b>Email on Acid blog →</b><br><span style="color:var(--ink-3);font-size:14px">Client-specific bugs</span></a>
+        <a class="card" style="margin:0" href="https://reallygoodemails.com/" target="_blank" rel="noopener"><b>Really Good Emails →</b><br><span style="color:var(--ink-3);font-size:14px">Inspiration gallery</span></a>
+      </div>
+
+      <h3>🐛 Top 10 rendering bugs and fixes</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Bug</th><th>Client</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Phantom gap under images</td><td>Outlook.com</td><td><code>display:block; font-size:0; line-height:0;</code> on parent <code>&lt;td&gt;</code></td></tr>
+            <tr><td>Button padding ignored</td><td>Outlook desktop</td><td>Padding on <code>&lt;a&gt;</code> + <code>display:inline-block</code> + <code>mso-padding-alt:0</code></td></tr>
+            <tr><td>Background image missing</td><td>Outlook desktop</td><td>VML fallback with <code>&lt;v:rect&gt;</code></td></tr>
+            <tr><td>Custom font falls back</td><td>Outlook / older Android</td><td>Always declare a web-safe fallback stack</td></tr>
+            <tr><td>Classes stripped</td><td>Gmail on forward</td><td>Inline styles; use classes only for media-query hooks</td></tr>
+            <tr><td>Auto-link colors</td><td>Apple Mail (addresses, dates)</td><td>Wrap in <code>&lt;a&gt;</code> with your color, or use reformatting meta</td></tr>
+            <tr><td>100 KB clip</td><td>Gmail</td><td>Compress images, minify HTML, split into two sends if needed</td></tr>
+            <tr><td>Images off = no content</td><td>Outlook / corporate</td><td>Alt text + bulletproof buttons with text in HTML</td></tr>
+            <tr><td>Dark mode kills logo</td><td>Apple Mail</td><td>Transparent PNG with outline, or serve an alternate logo</td></tr>
+            <tr><td>Mobile stack fails</td><td>Yahoo</td><td>Add <code>!important</code> to every override</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>🔤 Web-safe font stack reference</h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">css</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>/* System sans — works everywhere, 0 KB download */
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+
+/* Classic serif */
+font-family: Georgia, "Times New Roman", Times, serif;
+
+/* Monospace */
+font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+
+/* With Google Font fallback */
+font-family: "Inter", -apple-system, BlinkMacSystemFont, Arial, sans-serif;</code></pre>
+      </div>
+    </section>
+
+    <!-- CHEAT SHEET -->
+    <section class="sec" id="cheatsheet">
+      <span class="kicker"><span class="num">🧰</span> Cheat sheet</span>
+      <h2 class="sec-title">Inline Style Essentials</h2>
+      <p class="sec-sub">Copy-paste these inline style patterns into every email you build.</p>
+
+      <h3>🔄 Reset styles — apply to every email</h3>
+      <div class="codewrap">
+        <div class="codehead"><span class="dots"><i></i><i></i><i></i></span><span class="lang">css</span><button class="copy">⧉ Copy</button></div>
+        <pre><code>/* On &lt;body&gt; */
+margin:0; padding:0; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;
+
+/* On every layout &lt;table&gt; */
+border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt;
+
+/* On every &lt;img&gt; */
+display:block; border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic;
+
+/* On every &lt;a&gt; */
+text-decoration:none; color:inherit;</code></pre>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h4 style="margin-top:0">📏 Spacing patterns</h4>
+          <ul style="margin-bottom:0">
+            <li><b>Section padding:</b> <code>padding:32px</code> on the <code>&lt;td&gt;</code> (never on <code>&lt;table&gt;</code>)</li>
+            <li><b>Between modules:</b> empty <code>&lt;tr&gt;&lt;td style="height:24px; font-size:0; line-height:0;"&gt;&amp;nbsp;&lt;/td&gt;&lt;/tr&gt;</code></li>
+            <li><b>Image gap killer:</b> <code>font-size:0; line-height:0;</code> on the parent <code>&lt;td&gt;</code></li>
+            <li><b>Outlook padding fix:</b> <code>mso-padding-alt:12px 24px;</code> on <code>&lt;td&gt;</code></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">🎨 Color application</h4>
+          <ul style="margin-bottom:0">
+            <li><b>Background:</b> set BOTH <code>bgcolor="#hex"</code> (Outlook) AND <code>background:#hex</code> (others)</li>
+            <li><b>Text color:</b> always inline <code>color:#333333;</code> — never rely on inheritance</li>
+            <li><b>Link color:</b> set on every <code>&lt;a&gt;</code> individually — Gmail strips inherited styles on forward</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- LAYOUT PATTERNS -->
+    <section class="sec" id="patterns">
+      <span class="kicker"><span class="num">📐</span> Patterns</span>
+      <h2 class="sec-title">Common Layout Patterns</h2>
+      <div class="grid grid-3">
+        <div>
+          <h4>Single column</h4>
+          <div class="ascii">┌──────────────────────┐
+│      &lt;table 600&gt;      │
+│  ┌────────────────┐  │
+│  │  &lt;td pad:32&gt;    │  │
+│  │  Headline +    │  │
+│  │  Text + CTA    │  │
+│  └────────────────┘  │
+└──────────────────────┘</div>
+        </div>
+        <div>
+          <h4>Two column</h4>
+          <div class="ascii">┌──────────────────────┐
+│      &lt;table 600&gt;      │
+│  ┌────────┬───────┐  │
+│  │&lt;td 50%&gt;│&lt;td 50%&gt;│  │
+│  │ Left   │ Right │  │
+│  └────────┴───────┘  │
+└──────────────────────┘</div>
+        </div>
+        <div>
+          <h4>Three column</h4>
+          <div class="ascii">┌──────────────────────┐
+│      &lt;table 600&gt;      │
+│  ┌────┬────┬────┐    │
+│  │33% │33% │33% │    │
+│  │Icon│Icon│Icon│    │
+│  │Ttl │Ttl │Ttl │    │
+│  └────┴────┴────┘    │
+│  @max-width:480px →  │
+│  each td = 100%      │
+└──────────────────────┘</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ESP -->
+    <section class="sec" id="esp">
+      <span class="kicker"><span class="num">📨</span> Production</span>
+      <h2 class="sec-title">ESP Integration</h2>
+      <p class="sec-sub">Once your HTML template is built, you'll send it through an ESP. Here's what changes.</p>
+
+      <h3>🏷️ Common merge-tag syntax by ESP</h3>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>ESP</th><th>Personalization</th><th>Unsubscribe</th><th>View Online</th></tr></thead>
+          <tbody>
+            <tr><td><b>Klaviyo</b></td><td><code>{{ first_name }}</code></td><td><code>{% unsubscribe %}</code></td><td><code>{{ view_in_browser_url }}</code></td></tr>
+            <tr><td><b>Braze</b></td><td><code>{{${first_name}}}</code></td><td><code>{{${set_user_to_unsubscribed_url}}}</code></td><td><code>{{${email.url}}}</code></td></tr>
+            <tr><td><b>Iterable</b></td><td><code>{{firstName}}</code></td><td><code>{{unsubscribeUrl}}</code></td><td><code>{{hostedMessageUrl}}</code></td></tr>
+            <tr><td><b>Customer.io</b></td><td><code>{{customer.first_name}}</code></td><td><code>{{unsubscribe_url}}</code></td><td><code>{{hosted_browser_url}}</code></td></tr>
+            <tr><td><b>Mailchimp</b></td><td><code>*|FNAME|*</code></td><td><code>*|UNSUB|*</code></td><td><code>*|ARCHIVE|*</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>📝 Key differences when moving to an ESP</h3>
+      <ul>
+        <li><b>Replace placeholder links</b> — swap <code>{{unsubscribe}}</code> and <code>{{preferences}}</code> with your ESP's actual merge tags.</li>
+        <li><b>Image hosting</b> — most ESPs auto-host uploaded images, but pasted raw HTML needs your own CDN.</li>
+        <li><b>Tracking pixels</b> — ESPs inject a 1×1 tracking pixel; this adds to email weight.</li>
+        <li><b>Link wrapping</b> — ESPs rewrite <code>&lt;a href&gt;</code> URLs for click tracking; test that styled buttons still work after wrapping.</li>
+        <li><b>CSS inlining</b> — some ESPs auto-inline your <code>&lt;style&gt;</code> block; others expect you to. Check your ESP's docs.</li>
+      </ul>
+
+      <div class="callout tip" style="margin-top:34px">
+        <div class="ic">🎉</div>
+        <div class="ct-body">
+          <p><b>Finished the guide?</b> You can now build, test, and ship production-grade responsive HTML email. Good next steps:</p>
+          <ol style="margin:0">
+            <li>Rebuild a recent marketing email you received — compare your version to theirs.</li>
+            <li>Contribute a pattern to <a href="https://www.goodemailcode.com/" target="_blank" rel="noopener">Good Email Code</a>.</li>
+            <li>Pick your ESP from the table above and build a test send with real merge tags.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site-footer">
+  <div class="sf-inner">
+    <div class="sf-brand">
+      <a href="#top" class="brand" style="color:#fff"><span class="dot" style="width:34px;height:34px;font-size:17px">📩</span> Responsive HTML Email</a>
+      <p>A complete tutorial, reference, and practice guide for hand-coding production-grade responsive email — Outlook-safe, mobile-stacking, dark-mode-aware.</p>
+    </div>
+    <div>
+      <h4>Build</h4>
+      <a href="#part1">Part 1 · Foundation</a>
+      <a href="#part2">Part 2 · Header</a>
+      <a href="#part3">Part 3 · Content</a>
+      <a href="#part4">Part 4 · Footer</a>
+      <a href="#part5">Part 5 · Testing</a>
+      <a href="#part6">Part 6 · Advanced</a>
+    </div>
+    <div>
+      <h4>Resources</h4>
+      <a href="https://www.caniemail.com/" target="_blank" rel="noopener">Can I Email ↗</a>
+      <a href="https://www.goodemailcode.com/" target="_blank" rel="noopener">Good Email Code ↗</a>
+      <a href="https://htmlemailboilerplate.com/" target="_blank" rel="noopener">HTML Email Boilerplate ↗</a>
+      <a href="https://reallygoodemails.com/" target="_blank" rel="noopener">Really Good Emails ↗</a>
+      <a href="https://www.youtube.com/watch?v=_G5OuTmuU0Q" target="_blank" rel="noopener">▶ Watch the video ↗</a>
+    </div>
+  </div>
+  <div class="sf-bottom">
+    <span>© 2026 · Responsive HTML Email — Tutorial &amp; Practice Guide</span>
+    <span>Built for the inbox that renders with Microsoft Word.</span>
+  </div>
+</footer>
+
+<button id="toTop" aria-label="Back to top">↑</button>
+
+<script>
+(function(){
+  // progress bar
+  var prog=document.getElementById('progress'),toTop=document.getElementById('toTop');
+  function onScroll(){
+    var h=document.documentElement,st=h.scrollTop||document.body.scrollTop,
+        sh=(h.scrollHeight||document.body.scrollHeight)-h.clientHeight;
+    prog.style.width=(sh>0?(st/sh*100):0)+'%';
+    toTop.classList.toggle('show',st>600);
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+  // mobile menu
+  var mb=document.getElementById('menuBtn'),sb=document.getElementById('sidebar');
+  mb.addEventListener('click',function(){sb.classList.toggle('open');});
+  sb.addEventListener('click',function(e){if(e.target.tagName==='A'&&window.innerWidth<=1080)sb.classList.remove('open');});
+
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var code=btn.closest('.codewrap').querySelector('code');
+      var txt=code.innerText;
+      navigator.clipboard.writeText(txt).then(function(){
+        var orig=btn.innerHTML;btn.innerHTML='✓ Copied';btn.classList.add('done');
+        setTimeout(function(){btn.innerHTML=orig;btn.classList.remove('done');},1600);
+      });
+    });
+  });
+
+  // checklist toggle
+  document.querySelectorAll('.checklist li').forEach(function(li){
+    li.addEventListener('click',function(){li.classList.toggle('checked');});
+  });
+
+  // active TOC via IntersectionObserver
+  var links=Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+  var secs=document.querySelectorAll('section[id], #overview');
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        links.forEach(function(a){a.classList.remove('active');});
+        var id=en.target.id;if(map[id])map[id].classList.add('active');
+      }
+    });
+  },{rootMargin:'-20% 0px -70% 0px',threshold:0});
+  secs.forEach(function(s){io.observe(s);});
+})();
+</script>
+</body>
+</html>
